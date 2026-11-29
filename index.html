@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>DBD 人類技能拉霸機（圖示版）</title>
+  <style>
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top, #300, #000 60%);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .machine {
+      background: #111;
+      padding: 24px 28px 28px;
+      border-radius: 18px;
+      box-shadow: 0 0 25px rgba(255,0,0,0.45);
+      text-align: center;
+      width: 460px;
+    }
+    h1 {
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      
+    }
+    
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .slot {
+      background: #000;
+      border: 2px solid #555;
+      border-radius: 14px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .slot img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 4px rgba(255,255,255,0.25));
+    }
+    .slot span {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .spinning {
+      opacity: 0.55;
+      filter: blur(1px);
+    }
+    button {
+      background: linear-gradient(#b00, #700);
+      border: none;
+      color: #fff;
+      padding: 12px 26px;
+      font-size: 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: 2px;
+    }
+    button:hover {
+      background: linear-gradient(#d00, #900);
+    }
+  </style>
+</head>
+<body>
+  <div class="machine">
+    <h1>DBD 人類技能拉霸機</h1>
+    <button id="soundBtn" onclick="toggleSound()" style="margin-bottom:12px;">
+  🔊 音效：開
+</button>
+
+    <div class="slots">
+      <div class="slot" id="slot0">?</div>
+      <div class="slot" id="slot1">?</div>
+      <div class="slot" id="slot2">?</div>
+      <div class="slot" id="slot3">?</div>
+    </div>
+    <button onclick="spin()">拉！</button>
+  </div>
+  
+
+
+  <script>
+    // 技能資料（名稱 + 圖示）
+    // 圖示可替換為本地圖片或你自己的素材
+    const perks = [
+
+  { name: "不祥預感", icon: "img/00-1.webp" },
+  { name: "似曾相似", icon: "img/00-2.webp" },
+  { name: "同族", icon: "img/00-3.webp" },
+  { name: "希冀之翼", icon: "img/00-4.webp" },
+  { name: "強盜直覺", icon: "img/00-5.webp" },
+  { name: "暗黑感知", icon: "img/00-6.webp" },
+  { name: "毛骨悚然", icon: "img/00-7.webp" },
+  { name: "狩獵經驗", icon: "img/00-8.webp" },
+  { name: "百折不撓", icon: "img/00-9.webp" },
+  { name: "輕如鴻毛", icon: "img/00-10.webp" },
+  { name: "馬到成功", icon: "img/00-11.webp" },
+  { name: "難以置信", icon: "img/00-12.webp" },
+  { name: "同生共死", icon: "img/00-13.webp" },
+  { name: "逃之夭夭", icon: "img/00-14.webp" },
+  { name: "空", icon: "img/00-00.jpg" },
+  { name: "空", icon: "img/00-01.jpg" },
+  { name: "空", icon: "img/00-02.jpg" },
+  { name: "空", icon: "img/00-03.jpg" },
+  
+  { name: "攜手合作", icon: "img/01-1.webp" },
+  { name: "證明自己", icon: "img/01-2.webp" },
+  { name: "領袖群雄", icon: "img/01-3.webp" },
+  { name: "急速靜謐", icon: "img/02-1.webp" },
+  { name: "爆發衝刺", icon: "img/02-2.webp" },
+  { name: "腎上腺素", icon: "img/02-3.webp" },
+  { name: "心靈共鳴", icon: "img/03-1.webp" },
+  { name: "精研百草", icon: "img/03-2.webp" },
+  { name: "自我療癒", icon: "img/03-3.webp" },
+  { name: "鋼鐵意志", icon: "img/04-1.webp" },
+  { name: "安撫生靈", icon: "img/04-2.webp" },
+  { name: "破壞手", icon: "img/04-3.webp" },
+  { name: "平穩著陸", icon: "img/05-1.webp" },
+  { name: "暴走族", icon: "img/05-2.webp" },
+  { name: "街頭藝術", icon: "img/05-3.webp" },
+  { name: "最後生還者", icon: "img/06-1.webp" },
+  { name: "魂牽夢繞", icon: "img/06-2.webp" },
+  { name: "毀滅打擊", icon: "img/06-3.webp" },
+  { name: "穩操勝券", icon: "img/07-1.webp" },
+  { name: "好運傳染", icon: "img/07-2.webp" },
+  { name: "驚喜連連", icon: "img/07-3.webp" },
+  { name: "末日殘兵", icon: "img/08-1.webp" },
+  { name: "時不與我", icon: "img/08-2.webp" },
+  { name: "堅不可摧", icon: "img/08-3.webp" },
+  { name: "機械技術", icon: "img/09-1.webp" },
+  { name: "靈巧身段", icon: "img/09-2.webp" },
+  { name: "高度警覺", icon: "img/09-3.webp" },
+  { name: "生死與共", icon: "img/10-1.webp" },
+  { name: "鋼筋鐵骨", icon: "img/10-2.webp" },
+  { name: "不痛不癢", icon: "img/10-3.webp" },
+  { name: "醒醒!", icon: "img/11-1.webp" },
+  { name: "藥到病除", icon: "img/11-2.webp" },
+  { name: "守夜人", icon: "img/11-3.webp" },
+  { name: "永不言棄", icon: "img/12-1.webp" },
+  { name: "偵探直覺", icon: "img/12-2.webp" },
+  { name: "破案心切", icon: "img/12-3.webp" },
+  { name: "與我共舞", icon: "img/13-1.webp" },
+  { name: "機遇之窗", icon: "img/13-2.webp" },
+  { name: "脫韁野馬", icon: "img/13-3.webp" },
+  { name: "聲東擊西", icon: "img/14-1.webp" },
+  { name: "善有善報", icon: "img/14-2.webp" },
+  { name: "自學成才", icon: "img/14-3.webp" },
+  { name: "分崩離析", icon: "img/15-1.webp" },
+  { name: "劫後餘生", icon: "img/15-2.webp" },
+  { name: "扭曲", icon: "img/15-3.webp" },
+  { name: "團結一致", icon: "img/16-1.webp" },
+  { name: "蓄勢待發", icon: "img/16-2.webp" },
+  { name: "勇往直前", icon: "img/16-3.webp" },
+  { name: "反覆無常", icon: "img/17-1.webp" },
+  { name: "準備好了", icon: "img/17-2.webp" },
+  { name: "人之勇氣", icon: "img/17-3.webp" },
+  { name: "一同離去", icon: "img/18-1.webp" },
+  { name: "專注", icon: "img/18-2.webp" },
+  { name: "內在力量", icon: "img/18-3.webp" },
+  { name: "保母", icon: "img/19-1.webp" },
+  { name: "友誼", icon: "img/19-2.webp" },
+  { name: "迴光返照", icon: "img/19-3.webp" },
+  { name: "好運連連", icon: "img/20-1.webp" },
+  { name: "不擇手段", icon: "img/20-2.webp" },
+  { name: "突破", icon: "img/20-3.webp" },
+  { name: "為了人民", icon: "img/21-1.webp" },
+  { name: "不公開資訊", icon: "img/21-2.webp" },
+  { name: "轉移焦點", icon: "img/21-3.webp" },
+  { name: "靈魂守衛", icon: "img/22-1.webp" },
+  { name: "血之契約", icon: "img/22-2.webp" },
+  { name: "壓迫聯盟", icon: "img/22-3.webp" },
+  { name: "夢想家", icon: "img/23-1.webp" },
+  { name: "絕望措施", icon: "img/23-2.webp" },
+  { name: "堅固耐用", icon: "img/23-3.webp" },
+  { name: "評價", icon: "img/24-1.webp" },
+  { name: "詭計", icon: "img/24-2.webp" },
+  { name: "強力掙扎", icon: "img/24-3.webp" },
+  { name: "快節奏", icon: "img/25-1.webp" },
+  { name: "自我保護", icon: "img/25-2.webp" },
+  { name: "強檔專「擊」", icon: "img/25-3.webp" },
+  { name: "絕地反攻", icon: "img/26-1.webp" },
+  { name: "東山再起", icon: "img/26-2.webp" },
+  { name: "爆破地雷", icon: "img/26-3.webp" },
+  { name: "咬緊牙關", icon: "img/27-1.webp" },
+  { name: "閃光彈", icon: "img/27-2.webp" },
+  { name: "菜鳥精神", icon: "img/27-3.webp" },
+  { name: "洞察", icon: "img/28-1.webp" },
+  { name: "恩賜:治癒之環", icon: "img/28-2.webp" },
+  { name: "恩賜:癒靈者", icon: "img/28-3.webp" },
+  { name: "克服難關", icon: "img/29-1.webp" },
+  { name: "校正處置", icon: "img/29-2.webp" },
+  { name: "恩賜:指數", icon: "img/29-3.webp" },
+  { name: "至親指引", icon: "img/30-1.webp" },
+  { name: "心電感應", icon: "img/30-2.webp" },
+  { name: "恩賜:黑暗理論", icon: "img/30-3.webp" },
+  { name: "心靈專注", icon: "img/31-1.webp" },
+  { name: "殘像顯現", icon: "img/31-2.webp" },
+  { name: "狂熱", icon: "img/31-3.webp" },
+  { name: "竊聽器", icon: "img/32-1.webp" },
+  { name: "越挫越勇", icon: "img/32-2.webp" },
+  { name: "來去無蹤", icon: "img/32-3.webp" },
+  { name: "遇強則強", icon: "img/33-1.webp" },
+  { name: "穩定軍心", icon: "img/33-2.webp" },
+  { name: "全神貫注", icon: "img/33-3.webp" },
+  { name: "潛在能量", icon: "img/34-1.webp" },
+  { name: "煙消霧散", icon: "img/34-2.webp" },
+  { name: "加速險招", icon: "img/34-3.webp" },
+  { name: "當機立斷", icon: "img/35-1.webp" },
+  { name: "良性競爭", icon: "img/35-2.webp" },
+  { name: "協力:步履如飛", icon: "img/35-3.webp" },
+  { name: "臨危不慢", icon: "img/36-1.webp" },
+  { name: "熱血激昂", icon: "img/36-2.webp" },
+  { name: "協力:來去無蹤", icon: "img/36-3.webp" },
+  { name: "檢修除錯", icon: "img/37-1.webp" },
+  { name: "天生好手", icon: "img/37-2.webp" },
+  { name: "無中生有", icon: "img/37-3.webp" },
+  { name: "超展開", icon: "img/38-1.webp" },
+  { name: "狂飆戲", icon: "img/38-2.webp" },
+  { name: "大逆轉", icon: "img/38-3.webp" },
+  { name: "幸運之星", icon: "img/39-1.webp" },
+  { name: "化學陷阱", icon: "img/39-2.webp" },
+  { name: "腳步輕盈", icon: "img/39-3.webp" },
+  { name: "光明使者", icon: "img/40-1.webp" },
+  { name: "恩賜:抽絲剝繭", icon: "img/40-2.webp" },
+  { name: "迫在眉睫", icon: "img/40-3.webp" },
+  { name: "祈願:結網蜘蛛", icon: "img/41-1.webp" },
+  { name: "暗影之力", icon: "img/41-2.webp" },
+  { name: "劣勢頑抗", icon: "img/41-3.webp" },
+  { name: "鏡像幻術", icon: "img/42-1.webp" },
+  { name: "吟詩助陣", icon: "img/42-2.webp" },
+  { name: "靜觀其氣", icon: "img/42-3.webp" },
+  { name: "靈巧", icon: "img/43-1.webp" },
+  { name: "身經百戰", icon: "img/43-2.webp" },
+  { name: "專家", icon: "img/43-3.webp" },
+  { name: "貝爾蒙特之眼", icon: "img/44-1.webp" },
+  { name: "勝利喜悅", icon: "img/44-2.webp" },
+  { name: "榮耀時刻", icon: "img/44-3.webp" },
+  { name: "祈願:險惡烏鴉", icon: "img/45-1.webp" },
+  { name: "一刀兩斷", icon: "img/45-2.webp" },
+  { name: "肩負重擔", icon: "img/45-3.webp" },
+  { name: "無害", icon: "img/46-1.webp" },
+  { name: "照護責任", icon: "img/46-2.webp" },
+  { name: "快速反應", icon: "img/46-3.webp" },
+  { name: "末日機智", icon: "img/47-1.webp" },
+  { name: "來抓我啊", icon: "img/47-2.webp" },
+  { name: "協力:堅強", icon: "img/47-3.webp" },
+  { name: "信念", icon: "img/48-1.webp" },
+  { name: "最後一戰", icon: "img/48-2.webp" },
+  { name: "協力:開戰", icon: "img/48-3.webp" },
+  { name: "旅居生活", icon: "img/49-1.webp" },
+  { name: "一二三四!", icon: "img/49-2.webp" },
+  { name: "鬼點輕音", icon: "img/49-3.webp" },
+  { name: "團隊合作:完整迴路", icon: "img/50-1.webp" },
+  { name: "吧嗒吧嗒蹦", icon: "img/50-2.webp" },
+  { name: "計畫有變", icon: "img/50-3.webp" },
+  { name: "團隊合作:溫柔語氣", icon: "img/51-1.webp" },
+  { name: "我們看見你了", icon: "img/51-2.webp" },
+  { name: "超感官直覺", icon: "img/51-3.webp" },
+  
+  
+  
+];
+
+let isSpinning = false;
+let soundEnabled = true; // 音效開關狀態
+
+const spinStartSound = new Audio("sound/spin_start.mp3");
+const spinLoopSound  = new Audio("sound/spin_loop.mp3");
+const spinEndSound   = new Audio("sound/spin_end.mp3");
+
+spinLoopSound.loop = true;
+
+// 切換音效開關
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+  if (!soundEnabled) {
+    spinLoopSound.pause();
+  }
+}
+
+// 播放音效函式
+function playSound(audio) {
+  if (!soundEnabled) return;
+  audio.currentTime = 0;
+  audio.play();
+}
+
+// 隨機抽取技能
+function randomPerk() {
+  return perks[Math.floor(Math.random() * perks.length)];
+}
+
+// 設定拉霸格內容
+function setSlot(slot, perk) {
+  slot.innerHTML = `
+    <img src="${perk.icon}" alt="${perk.name}">
+    <span>${perk.name}</span>
+  `;
+}
+
+// 拉霸核心
+function spin() {
+  if (isSpinning) return;
+  isSpinning = true;
+
+  playSound(spinStartSound);
+
+  if (soundEnabled) {
+    spinLoopSound.currentTime = 0;
+    spinLoopSound.play();
+  }
+
+  const slots = document.querySelectorAll('.slot');
+  slots.forEach(slot => slot.classList.add('spinning'));
+
+  let counter = 0;
+  const interval = setInterval(() => {
+    slots.forEach(slot => setSlot(slot, randomPerk()));
+    counter++;
+    if (counter > 15) {
+      clearInterval(interval);
+
+      spinLoopSound.pause();
+      playSound(spinEndSound);
+
+      const chosen = new Set();
+      slots.forEach(slot => {
+        let perk;
+        do {
+          perk = randomPerk();
+        } while (chosen.has(perk.name));
+        chosen.add(perk.name);
+        setSlot(slot, perk);
+        slot.classList.remove('spinning');
+      });
+
+      isSpinning = false;
+    }
+  }, 100);
+}
+</script>
+
+</body>
+</html>
+
